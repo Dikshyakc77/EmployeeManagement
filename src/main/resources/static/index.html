@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f5f7fb">
+  <title>Employee Management System</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Main navigation">
+      <a class="brand" href="#dashboard" aria-label="Employee Management System home">
+        <span class="brand-mark" aria-hidden="true">E</span>
+        <span class="brand-name">People<span>Desk</span></span>
+      </a>
+
+      <p class="nav-label">WORKSPACE</p>
+      <nav class="primary-nav">
+        <a class="nav-link" href="#dashboard" data-route="dashboard" aria-current="page">
+          <span class="nav-icon" aria-hidden="true">⌂</span>
+          Dashboard
+        </a>
+        <a class="nav-link" href="#employees" data-route="employees">
+          <span class="nav-icon" aria-hidden="true">▤</span>
+          Employees
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span>Employee workspace</span>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <div class="notification" id="notification" role="status" aria-live="polite" hidden></div>
+
+      <section class="page-view" id="dashboard-page" aria-labelledby="dashboard-heading">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">WORKSPACE / OVERVIEW</p>
+            <h1 id="dashboard-heading">Dashboard</h1>
+            <p class="page-description">A clear overview of your employee directory.</p>
+          </div>
+        </header>
+
+        <section class="summary-grid" aria-label="Employee statistics">
+          <article class="summary-card">
+            <div class="summary-card-top">
+              <span class="summary-icon" aria-hidden="true">▤</span>
+              <span class="summary-caption">DIRECTORY</span>
+            </div>
+            <p class="summary-value" id="employee-count" aria-live="polite">—</p>
+            <p class="summary-label">Total employees</p>
+          </article>
+          <article class="summary-card">
+            <div class="summary-card-top">
+              <span class="summary-icon summary-icon-active" aria-hidden="true">✓</span>
+              <span class="summary-caption">STATUS</span>
+            </div>
+            <p class="summary-value" id="active-count" aria-live="polite">—</p>
+            <p class="summary-label">Active employees</p>
+          </article>
+          <article class="summary-card">
+            <div class="summary-card-top">
+              <span class="summary-icon summary-icon-inactive" aria-hidden="true">−</span>
+              <span class="summary-caption">STATUS</span>
+            </div>
+            <p class="summary-value" id="inactive-count" aria-live="polite">—</p>
+            <p class="summary-label">Inactive employees</p>
+          </article>
+          <article class="summary-card">
+            <div class="summary-card-top">
+              <span class="summary-icon summary-icon-leave" aria-hidden="true">◷</span>
+              <span class="summary-caption">STATUS</span>
+            </div>
+            <p class="summary-value" id="on-leave-count" aria-live="polite">—</p>
+            <p class="summary-label">On leave</p>
+          </article>
+        </section>
+
+        <aside class="summary-note dashboard-note">
+          <span class="note-indicator" aria-hidden="true"></span>
+          <div>
+            <h2>Directory overview</h2>
+            <p id="dashboard-message" role="status" aria-live="polite">Loading employee statistics...</p>
+          </div>
+        </aside>
+      </section>
+
+      <section class="page-view" id="employees-page" aria-labelledby="employees-page-heading" hidden>
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">WORKSPACE / PEOPLE</p>
+            <h1 id="employees-page-heading">Employees</h1>
+            <p class="page-description">Manage employee records and keep your team information up to date.</p>
+          </div>
+          <button class="button button-primary" id="add-employee-button" type="button">
+            <span aria-hidden="true">+</span>
+            Add employee
+          </button>
+        </header>
+
+        <section class="panel employee-panel" aria-labelledby="employees-heading">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">PEOPLE</p>
+              <h2 id="employees-heading">Employee directory</h2>
+            </div>
+            <span class="count-badge">Directory</span>
+          </div>
+
+          <div class="table-toolbar">
+            <label class="search-field">
+              <span class="search-icon" aria-hidden="true">⌕</span>
+              <input id="employee-search" type="search" name="keyword"
+                     aria-label="Search employees by name or email"
+                     placeholder="Search by name or email" maxlength="100">
+            </label>
+
+            <details class="advanced-filters" id="advanced-filters">
+              <summary class="filter-toggle">
+                <span class="filter-toggle-icon" aria-hidden="true">▸</span>
+                <span>Advanced filters</span>
+                <span class="filter-active-badge" id="filter-active-badge" hidden>0 active</span>
+              </summary>
+            </details>
+            <form class="advanced-filter-form" id="advanced-filter-form" novalidate>
+              <div class="form-grid filter-grid">
+                <label class="form-field">
+                  <span>Department</span>
+                  <input id="filter-department" name="department" type="text" maxlength="100"
+                         placeholder="Any department">
+                  <small class="field-error" data-filter-error-for="department"></small>
+                </label>
+                <label class="form-field">
+                  <span>Job title</span>
+                  <input id="filter-job-title" name="jobTitle" type="text" maxlength="100"
+                         placeholder="Any job title">
+                  <small class="field-error" data-filter-error-for="jobTitle"></small>
+                </label>
+                <label class="form-field">
+                  <span>Employment status</span>
+                  <select id="filter-status" name="status">
+                    <option value="">All statuses</option>
+                    <option value="ACTIVE">Active</option>
+                    <option value="INACTIVE">Inactive</option>
+                    <option value="ON_LEAVE">On leave</option>
+                  </select>
+                  <small class="field-error" data-filter-error-for="status"></small>
+                </label>
+                <label class="form-field">
+                  <span>Minimum salary</span>
+                  <input id="filter-min-salary" name="minSalary" type="number" min="0" step="0.01"
+                         placeholder="No minimum">
+                  <small class="field-error" data-filter-error-for="minSalary"></small>
+                </label>
+                <label class="form-field">
+                  <span>Maximum salary</span>
+                  <input id="filter-max-salary" name="maxSalary" type="number" min="0" step="0.01"
+                         placeholder="No maximum">
+                  <small class="field-error" data-filter-error-for="maxSalary"></small>
+                </label>
+                <label class="form-field">
+                  <span>Joining date from</span>
+                  <input id="filter-start-date" name="startDate" type="date">
+                  <small class="field-error" data-filter-error-for="startDate"></small>
+                </label>
+                <label class="form-field">
+                  <span>Joining date to</span>
+                  <input id="filter-end-date" name="endDate" type="date">
+                  <small class="field-error" data-filter-error-for="endDate"></small>
+                </label>
+              </div>
+              <div class="form-actions filter-actions">
+                <button class="button button-secondary" id="clear-filters-button" type="button">Clear filters</button>
+                <button class="button button-primary" id="apply-filters-button" type="submit">Apply filters</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Employee</th>
+                  <th scope="col">Department</th>
+                  <th scope="col">Job title</th>
+                  <th scope="col">Status</th>
+                  <th scope="col">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="employee-list"></tbody>
+            </table>
+          </div>
+          <div class="loading-state" id="loading-state" role="status" hidden>Loading employees...</div>
+          <div class="pagination" id="pagination" hidden>
+            <span id="page-summary"></span>
+            <div class="pagination-actions">
+              <button class="button button-secondary" id="previous-page" type="button">Previous</button>
+              <button class="button button-secondary" id="next-page" type="button">Next</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel form-panel" id="employee-form-panel" aria-labelledby="form-heading" hidden>
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">EMPLOYEE DETAILS</p>
+              <h2 id="form-heading">Add an employee</h2>
+            </div>
+            <span class="required-note"><span aria-hidden="true">*</span> Required fields</span>
+          </div>
+
+          <form class="employee-form" id="employee-form" novalidate>
+            <div class="form-grid">
+              <label class="form-field">
+                <span>First name <span class="required-mark" aria-hidden="true">*</span></span>
+                <input name="firstName" type="text" maxlength="50" autocomplete="given-name" required>
+                <small>Up to 50 characters.</small>
+                <small class="field-error" data-error-for="firstName"></small>
+              </label>
+              <label class="form-field">
+                <span>Last name <span class="required-mark" aria-hidden="true">*</span></span>
+                <input name="lastName" type="text" maxlength="50" autocomplete="family-name" required>
+                <small>Up to 50 characters.</small>
+                <small class="field-error" data-error-for="lastName"></small>
+              </label>
+              <label class="form-field">
+                <span>Email address <span class="required-mark" aria-hidden="true">*</span></span>
+                <input name="email" type="email" maxlength="120" autocomplete="email" required>
+                <small>Use a valid email address.</small>
+                <small class="field-error" data-error-for="email"></small>
+              </label>
+              <label class="form-field">
+                <span>Phone number <span class="required-mark" aria-hidden="true">*</span></span>
+                <input name="phoneNumber" type="tel" minlength="7" maxlength="20"
+                       pattern="[0-9+()\-\s]{7,20}" autocomplete="tel" required>
+                <small>7–20 characters: digits, +, -, whitespace, or parentheses.</small>
+                <small class="field-error" data-error-for="phoneNumber"></small>
+              </label>
+              <label class="form-field">
+                <span>Department <span class="required-mark" aria-hidden="true">*</span></span>
+                <input name="department" type="text" maxlength="100" required>
+                <small>Up to 100 characters.</small>
+                <small class="field-error" data-error-for="department"></small>
+              </label>
+              <label class="form-field">
+                <span>Job title <span class="required-mark" aria-hidden="true">*</span></span>
+                <input name="jobTitle" type="text" maxlength="100" required>
+                <small>Up to 100 characters.</small>
+                <small class="field-error" data-error-for="jobTitle"></small>
+              </label>
+              <label class="form-field">
+                <span>Annual salary <span class="required-mark" aria-hidden="true">*</span></span>
+                <input name="salary" type="number" min="0" max="9999999999.99" step="0.01" required>
+                <small>Enter a non-negative amount with up to 2 decimal places.</small>
+                <small class="field-error" data-error-for="salary"></small>
+              </label>
+              <label class="form-field">
+                <span>Date of joining</span>
+                <input name="dateOfJoining" type="date">
+                <small>Leave blank to use today's date.</small>
+                <small class="field-error" data-error-for="dateOfJoining"></small>
+              </label>
+              <label class="form-field">
+                <span>Status</span>
+                <select name="status">
+                  <option value="">Use default (Active)</option>
+                  <option value="ACTIVE">Active</option>
+                  <option value="INACTIVE">Inactive</option>
+                  <option value="ON_LEAVE">On leave</option>
+                </select>
+                <small>Status is optional when adding an employee.</small>
+                <small class="field-error" data-error-for="status"></small>
+              </label>
+            </div>
+            <div class="form-actions">
+              <button class="button button-secondary" id="cancel-form-button" type="button">Cancel</button>
+              <button class="button button-primary" id="save-employee-button" type="submit">Save employee</button>
+            </div>
+          </form>
+        </section>
+      </section>
+
+      <footer class="page-footer">
+        <span>Employee Management System</span>
+        <span>Team directory</span>
+      </footer>
+    </main>
+  </div>
+
+  <dialog class="details-dialog" id="employee-details-dialog" aria-labelledby="details-heading">
+    <div class="dialog-heading">
+      <div>
+        <p class="eyebrow">EMPLOYEE RECORD</p>
+        <h2 id="details-heading">Employee details</h2>
+      </div>
+      <button class="dialog-close" type="button" aria-label="Close employee details" data-close-dialog>×</button>
+    </div>
+    <div id="employee-details-content"></div>
+  </dialog>
+</body>
+</html>
